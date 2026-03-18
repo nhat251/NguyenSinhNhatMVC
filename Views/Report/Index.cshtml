@@ -1,0 +1,296 @@
+@model NguyenSinhNhatMVC.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = "Statistical Report";
+    Layout = "~/Shared/_Layout.cshtml";
+}
+
+<div class="row mt-4 mb-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; background: rgba(255,255,255,0.85); backdrop-filter: blur(10px);">
+            <div class="row g-0">
+                <!-- Left Sidebar: Filter Form -->
+                <div class="col-lg-3 bg-light border-end" style="border-color: rgba(0,0,0,0.05) !important;">
+                    <div class="p-4 p-xl-5 h-100 d-flex flex-column">
+                        <h5 class="fw-bold text-dark mb-4"><i class="fas fa-filter text-primary me-2"></i>Report Settings</h5>
+                        
+                        <form asp-action="Generate" method="post" class="d-flex flex-column flex-grow-1">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3 border-0 shadow-sm" style="border-radius: 12px; animation: fadeIn 0.3s ease;"></div>
+                            
+                            <div class="mb-4">
+                                <label asp-for="StartDate" class="form-label text-secondary fw-bold small text-uppercase letter-spacing-1 mb-2"><i class="fas fa-calendar-alt text-primary opacity-75 me-2"></i>Start Date</label>
+                                <input asp-for="StartDate" class="form-control border-0 shadow-sm px-4 py-3" type="date" style="border-radius: 15px; background: rgba(255, 255, 255, 0.9); transition: all 0.3s ease;" />
+                                <span asp-validation-for="StartDate" class="text-danger small mt-1 d-block fw-semibold"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="EndDate" class="form-label text-secondary fw-bold small text-uppercase letter-spacing-1 mb-2"><i class="fas fa-calendar-check text-primary opacity-75 me-2"></i>End Date</label>
+                                <input asp-for="EndDate" class="form-control border-0 shadow-sm px-4 py-3" type="date" style="border-radius: 15px; background: rgba(255, 255, 255, 0.9); transition: all 0.3s ease;" />
+                                <span asp-validation-for="EndDate" class="text-danger small mt-1 d-block fw-semibold"></span>
+                            </div>
+
+                            <div class="mt-auto pt-4 border-top border-light">
+                                <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-bold shadow hover-elevate d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-magic bg-white text-primary rounded-circle p-1 me-2" style="font-size: 0.7rem;"></i> Generate
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Main Content -->
+                <div class="col-lg-9 p-0 bg-white">
+                    <div class="px-4 px-xl-5 pt-5 pb-4 border-bottom border-light">
+                        <h4 class="fw-bold text-dark mb-0"><i class="fas fa-chart-line text-primary me-2"></i>Statistical Dashboard</h4>
+                        <p class="text-muted mt-2 mb-0">Generate statistical reports of news articles over a specific period.</p>
+                    </div>
+
+                    <div class="px-4 px-xl-5 py-5" style="min-height: 600px; background: rgba(248, 249, 250, 0.5);">
+
+            @if (Model.Statistics != null && Model.Statistics.Any())
+            {
+                // Parse the Dictionary into strongly typed variables
+                int totalArticles = Model.Statistics.ContainsKey("TotalArticles") ? Convert.ToInt32(Model.Statistics["TotalArticles"]) : 0;
+                int activeArticles = Model.Statistics.ContainsKey("ActiveArticles") ? Convert.ToInt32(Model.Statistics["ActiveArticles"]) : 0;
+                int inactiveArticles = Model.Statistics.ContainsKey("InactiveArticles") ? Convert.ToInt32(Model.Statistics["InactiveArticles"]) : 0;
+                int uniqueCategories = Model.Statistics.ContainsKey("UniqueCategories") ? Convert.ToInt32(Model.Statistics["UniqueCategories"]) : 0;
+                int uniqueAuthors = Model.Statistics.ContainsKey("UniqueAuthors") ? Convert.ToInt32(Model.Statistics["UniqueAuthors"]) : 0;
+
+                var categoryStats = Model.Statistics.ContainsKey("CategoryStatistics") ? Model.Statistics["CategoryStatistics"] as IEnumerable<KeyValuePair<string, int>> : null;
+                var authorStats = Model.Statistics.ContainsKey("AuthorStatistics") ? Model.Statistics["AuthorStatistics"] as IEnumerable<KeyValuePair<string, int>> : null;
+                var articles = Model.Statistics.ContainsKey("NewsArticles") ? Model.Statistics["NewsArticles"] as IEnumerable<DataAccessObjects.Entities.NewsArticle> : null;
+
+                <!-- KPI Cards Row -->
+                <div class="row g-4 mb-5">
+                    <!-- Total Articles -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 stat-card" style="border-radius: 18px; background: linear-gradient(145deg, #ffffff 0%, rgba(var(--bs-primary-rgb), 0.03) 100%); animation: fadeInUp 0.5s ease-out; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                            <div class="card-body p-4 position-relative overflow-hidden">
+                                <div class="position-absolute opacity-10" style="top: -20px; right: -20px; transform: rotate(-15deg);">
+                                    <i class="fas fa-layer-group text-primary" style="font-size: 8rem;"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-layer-group fa-lg filter-drop-shadow"></i>
+                                    </div>
+                                    <h6 class="text-secondary fw-bold text-uppercase mb-0">Total Articles</h6>
+                                </div>
+                                <h2 class="display-5 fw-black text-primary mb-0">@totalArticles</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Articles -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 stat-card" style="border-radius: 18px; background: linear-gradient(145deg, #ffffff 0%, rgba(var(--bs-success-rgb), 0.03) 100%); animation: fadeInUp 0.6s ease-out; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                            <div class="card-body p-4 position-relative overflow-hidden">
+                                <div class="position-absolute opacity-10" style="top: -20px; right: -20px; transform: rotate(-15deg);">
+                                    <i class="fas fa-check-circle text-success" style="font-size: 8rem;"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-shape bg-success bg-opacity-10 text-success rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-check-circle fa-lg filter-drop-shadow"></i>
+                                    </div>
+                                    <h6 class="text-secondary fw-bold text-uppercase mb-0">Active</h6>
+                                </div>
+                                <h2 class="display-5 fw-black text-success mb-0">@activeArticles</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inactive Articles -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 stat-card" style="border-radius: 18px; background: linear-gradient(145deg, #ffffff 0%, rgba(var(--bs-danger-rgb), 0.03) 100%); animation: fadeInUp 0.7s ease-out; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                            <div class="card-body p-4 position-relative overflow-hidden">
+                                <div class="position-absolute opacity-10" style="top: -20px; right: -20px; transform: rotate(-15deg);">
+                                    <i class="fas fa-times-circle text-danger" style="font-size: 8rem;"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-shape bg-danger bg-opacity-10 text-danger rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-times-circle fa-lg filter-drop-shadow"></i>
+                                    </div>
+                                    <h6 class="text-secondary fw-bold text-uppercase mb-0">Inactive</h6>
+                                </div>
+                                <h2 class="display-5 fw-black text-danger mb-0">@inactiveArticles</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Engagement (Authors & Cats) -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 stat-card" style="border-radius: 18px; background: linear-gradient(145deg, #ffffff 0%, rgba(var(--bs-info-rgb), 0.03) 100%); animation: fadeInUp 0.8s ease-out; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                            <div class="card-body p-4 position-relative overflow-hidden">
+                                <div class="position-absolute opacity-10" style="top: -20px; right: -20px; transform: rotate(-15deg);">
+                                    <i class="fas fa-users text-info" style="font-size: 8rem;"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-shape bg-info bg-opacity-10 text-info rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-users fa-lg filter-drop-shadow"></i>
+                                    </div>
+                                    <h6 class="text-secondary fw-bold text-uppercase mb-0">Engagement</h6>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end">
+                                    <div>
+                                        <h3 class="fw-black text-info mb-0">@uniqueAuthors <span class="fs-6 fw-normal text-muted">Authors</span></h3>
+                                    </div>
+                                    <div class="text-end">
+                                        <h3 class="fw-black text-info mb-0">@uniqueCategories <span class="fs-6 fw-normal text-muted">Categories</span></h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown Row -->
+                <div class="row g-4 mb-5">
+                    <!-- Top Categories -->
+                    <div class="col-lg-6 animation-fadeInUp" style="animation-delay: 0.3s; animation-fill-mode: both;">
+                        <div class="card h-100 border-0 shadow-sm glass" style="border-radius: 20px;">
+                            <div class="card-header bg-transparent border-bottom-0 p-4 pb-0">
+                                <h5 class="fw-bold text-dark"><i class="fas fa-folder-open text-warning me-2"></i>Top Categories</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                @if (categoryStats != null && categoryStats.Any())
+                                {
+                                    int maxCatCount = categoryStats.Max(c => c.Value);
+                                    foreach (var cat in categoryStats.Take(6))
+                                    {
+                                        int percent = maxCatCount > 0 ? (int)((double)cat.Value / maxCatCount * 100) : 0;
+                                        <div class="mb-4">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="fw-semibold text-secondary">@cat.Key</span>
+                                                <span class="fw-bold text-dark">@cat.Value</span>
+                                            </div>
+                                            <div class="progress" style="height: 10px; border-radius: 10px; background-color: rgba(var(--bs-warning-rgb), 0.1);">
+                                                <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: @percent%; border-radius: 10px;" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="text-muted text-center my-4">No category data available.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Authors -->
+                    <div class="col-lg-6 animation-fadeInUp" style="animation-delay: 0.4s; animation-fill-mode: both;">
+                        <div class="card h-100 border-0 shadow-sm glass" style="border-radius: 20px;">
+                            <div class="card-header bg-transparent border-bottom-0 p-4 pb-0">
+                                <h5 class="fw-bold text-dark"><i class="fas fa-user-edit text-info me-2"></i>Top Contributors</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                @if (authorStats != null && authorStats.Any())
+                                {
+                                    int maxAuthCount = authorStats.Max(a => a.Value);
+                                    foreach (var author in authorStats.Take(6))
+                                    {
+                                        int percent = maxAuthCount > 0 ? (int)((double)author.Value / maxAuthCount * 100) : 0;
+                                        <div class="mb-4">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="fw-semibold text-secondary">@author.Key</span>
+                                                <span class="fw-bold text-dark">@author.Value</span>
+                                            </div>
+                                            <div class="progress" style="height: 10px; border-radius: 10px; background-color: rgba(var(--bs-info-rgb), 0.1);">
+                                                <div class="progress-bar bg-info progress-bar-striped progress-bar-animated" role="progressbar" style="width: @percent%; border-radius: 10px;" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="text-muted text-center my-4">No author data available.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Articles Data Table -->
+                @if (articles != null && articles.Any())
+                {
+                    <div class="animation-fadeInUp" style="animation-delay: 0.5s; animation-fill-mode: both;">
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <h5 class="fw-bold text-secondary mb-0">
+                                <i class="fas fa-list-ul me-2 text-primary opacity-75"></i>Articles Created in Period
+                            </h5>
+                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">@articles.Count() items</span>
+                        </div>
+                        <div class="card border-0 shadow-sm glass" style="border-radius: 20px; overflow: hidden;">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 custom-report-table">
+                                    <thead style="background-color: rgba(var(--bs-primary-rgb), 0.05);">
+                                        <tr>
+                                            <th class="text-uppercase text-secondary fw-bold font-12 py-3 px-4 border-bottom-0">Title</th>
+                                            <th class="text-uppercase text-secondary fw-bold font-12 py-3 px-4 border-bottom-0">Category</th>
+                                            <th class="text-uppercase text-secondary fw-bold font-12 py-3 px-4 border-bottom-0">Author</th>
+                                            <th class="text-uppercase text-secondary fw-bold font-12 py-3 px-4 border-bottom-0">Date</th>
+                                            <th class="text-uppercase text-secondary fw-bold font-12 py-3 px-4 border-bottom-0 text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var article in articles)
+                                        {
+                                            <tr style="transition: all 0.2s ease;">
+                                                <td class="py-3 px-4 border-bottom border-light">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
+                                                            <i class="fas fa-file-alt font-14"></i>
+                                                        </div>
+                                                        <span class="fw-semibold text-dark text-truncate" style="max-width: 300px;">@article.NewsTitle</span>
+                                                    </div>
+                                                </td>
+                                                <td class="py-3 px-4 border-bottom border-light">
+                                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border fw-normal">@(article.Category?.CategoryName ?? "None")</span>
+                                                </td>
+                                                <td class="py-3 px-4 border-bottom border-light text-muted">
+                                                    @(article.CreatedBy?.AccountName ?? "Unknown")
+                                                </td>
+                                                <td class="py-3 px-4 border-bottom border-light text-muted">
+                                                    @(article.CreatedDate?.ToString("MMM dd, yyyy") ?? "-")
+                                                </td>
+                                                <td class="py-3 px-4 border-bottom border-light text-center">
+                                                    @if (article.NewsStatus == true)
+                                                    {
+                                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i>Active</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill"><i class="fas fa-times-circle me-1"></i>Inactive</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else if (Context.Request.Method == "POST")
+            {
+                <div class="text-center py-5 border-0 shadow-sm glass" style="border-radius: 20px; animation: fadeIn 0.5s ease; padding: 4rem 2rem !important;">
+                    <div class="empty-state-icon mb-4 d-inline-block position-relative">
+                        <i class="fas fa-folder-open text-muted opacity-25" style="font-size: 5rem;"></i>
+                        <i class="fas fa-search position-absolute text-primary shadow-sm rounded-circle bg-white" style="font-size: 2rem; bottom: -10px; right: -10px; padding: 0.5rem;"></i>
+                    </div>
+                    <h4 class="text-dark fw-bold mb-2">No Data Available</h4>
+                    <p class="text-muted" style="max-width: 400px; margin: 0 auto;">We couldn't find any statistics for the selected data range. Try adjusting the dates and generating the report again.</p>
+                </div>
+            }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("~/Shared/_ValidationScriptsPartial.cshtml");}
+}

@@ -1,0 +1,109 @@
+﻿@model DataAccessObjects.Entities.NewsArticle
+
+@{
+    ViewData["Title"] = Model.NewsTitle;
+    Layout = "~/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Back Button -->
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary mb-3">
+                <i class="fas fa-arrow-left me-2" style="color:inherit !important;"></i>Back to News
+            </a>
+
+            <!-- News Article Card -->
+            <div class="card border-0 bg-transparent mb-5">
+                <!-- Header Image -->
+                @if (!string.IsNullOrEmpty(Model.NewsSource))
+                {
+                    <div style="overflow:hidden; border-radius: 16px;">
+                        <img src="@Model.NewsSource" class="card-img-top w-100" alt="@Model.NewsTitle"
+                             style="max-height: 400px; object-fit: cover;">
+                    </div>
+                }
+
+                <div class="card-footer bg-transparent px-0 px-md-4 pt-4 border-0">
+                    <div class="d-flex justify-content-between">
+                    <h1 class="text-dark fw-bold mb-3" style="font-size: 2.25rem; letter-spacing: -0.02em; line-height: 1.2;">
+                        @Model.NewsTitle
+                    </h1>
+                    </div>
+
+                    <!-- Headline -->
+                    <p class="lead text-muted fw-normal mb-4" style="font-size: 1.15rem; line-height: 1.6;">
+                        @Model.Headline
+                    </p>
+
+                    <!-- Meta Information -->
+                    <div class="d-flex flex-wrap align-items-center gap-4 mb-4 py-3 border-top border-bottom">
+                        <div class="d-flex align-items-center">
+                            <i class="far fa-user text-muted me-2"></i>
+                            <div>
+                                <span class="fw-medium text-dark">@(Model.CreatedBy?.AccountName ?? "Unknown")</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center">
+                            <i class="far fa-calendar-alt text-muted me-2"></i>
+                            <div>
+                                <span class="text-muted">@Model.CreatedDate?.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center">
+                            <i class="far fa-folder text-muted me-2"></i>
+                            <span class="text-primary fw-medium">@Model.Category?.CategoryName</span>
+                        </div>
+                        
+                        <div class="d-flex align-items-center ms-md-auto">
+                            @if (Model.NewsStatus == true)
+                            {
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 fw-bold">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-1 fw-bold">Pending Review</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    @if (Model.Tags != null && Model.Tags.Any())
+                    {
+                        <div class="mb-5 d-flex flex-wrap gap-2 align-items-center">
+                            <i class="fas fa-tags text-muted opacity-50 me-2"></i>
+                            @foreach (var tag in Model.Tags)
+                            {
+                                <span class="badge bg-light text-secondary border rounded-pill px-3 py-2 fw-medium shadow-sm transition-hover">#@tag.TagName</span>
+                            }
+                        </div>
+                    }
+
+                    <!-- Content -->
+                    <div class="news-content px-2 px-md-4 py-3" style="font-size: 1.1rem; line-height: 1.8; text-align: left; color: var(--minimal-text);">
+                        @Html.Raw(Model.NewsContent)
+                    </div>
+
+                    <!-- Modified Date -->
+                    @if (Model.ModifiedDate.HasValue)
+                    {
+                        <hr class="mt-5 mb-3 text-muted opacity-25" />
+                        <p class="text-muted" style="font-size: 0.85rem;">
+                            <i class="far fa-edit me-1"></i> Last modified: @Model.ModifiedDate?.ToString("MMMM dd, yyyy HH:mm")
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .news-content p { margin-bottom: 1.5rem; }
+        .news-content img { max-width: 100%; height: auto; margin: 20px 0; border-radius: 12px; }
+        .news-content h2, .news-content h3 { margin-top: 2rem; margin-bottom: 1rem; }
+    </style>
+}

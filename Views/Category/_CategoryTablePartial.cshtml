@@ -1,0 +1,79 @@
+﻿@model List<DataAccessObjects.Entities.Category>
+
+<div class="table-responsive rounded-4 shadow-sm border-0" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);">
+    <table class="table table-hover align-middle mb-0 custom-report-table">
+        <thead style="background: rgba(99, 102, 241, 0.05); border-bottom: 2px solid rgba(99, 102, 241, 0.1);">
+            <tr>
+                <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">ID</th>
+                <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Category Name</th>
+                <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Description</th>
+                <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Parent Category</th>
+                <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Status</th>
+                <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Articles</th>
+                <th class="border-0 px-4 py-3 text-center text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var category in Model)
+                {
+                    <tr style="transition: all 0.2s ease;">
+                        <td class="px-4 py-3 border-light fw-medium text-secondary">#@category.CategoryId</td>
+                        <td class="px-4 py-3 border-light">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px;">
+                                    <i class="fas fa-folder font-14"></i>
+                                </div>
+                                <span class="fw-bold text-dark">@category.CategoryName</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 border-light text-muted"><small>@category.CategoryDesciption</small></td>
+                        <td class="px-4 py-3 border-light">
+                            @if (category.ParentCategory != null)
+                            {
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-2 fw-medium">@category.ParentCategory.CategoryName</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-muted border rounded-pill px-3 py-2 fw-medium">Root</span>
+                            }
+                        </td>
+                        <td class="px-4 py-3 border-light">
+                            @if (category.IsActive == true)
+                            {
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2 fw-semibold">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3 py-2 fw-semibold">Inactive</span>
+                            }
+                        </td>
+                        <td class="px-4 py-3 border-light">
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2 fw-semibold">
+                                @(category.NewsArticles?.Count ?? 0) articles
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 border-light text-center">
+                            <button class="btn btn-sm btn-light border shadow-sm text-primary rounded-circle me-1" style="width: 32px; height: 32px;" onclick="openEditCategoryModal(@category.CategoryId)" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light border shadow-sm text-danger rounded-circle" style="width: 32px; height: 32px;" onclick="deleteCategory(@category.CategoryId)" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-3x mb-3 d-block opacity-50"></i>
+                        No categories found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

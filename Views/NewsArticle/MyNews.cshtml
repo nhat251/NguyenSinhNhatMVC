@@ -1,0 +1,134 @@
+﻿@model List<DataAccessObjects.Entities.NewsArticle>
+
+@{
+    ViewData["Title"] = "My News Articles";
+    Layout = "~/Shared/_Layout.cshtml";  
+
+}
+
+<div class="row mt-4 mb-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; background: rgba(255,255,255,0.85); backdrop-filter: blur(10px);">
+            <div class="row g-0">
+                <!-- Left Sidebar: Stats -->
+                <div class="col-lg-3 bg-light border-end" style="border-color: rgba(0,0,0,0.05) !important;">
+                    <div class="p-4 p-xl-5 h-100 d-flex flex-column">
+                        <h5 class="fw-bold text-dark mb-4"><i class="fas fa-file-alt text-info me-2"></i>My Insights</h5>
+                        
+                        <div class="bg-white rounded-4 p-4 shadow-sm border mb-3 text-center" style="border-color: rgba(0,0,0,0.05) !important; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                            <h1 class="fw-bold text-info mb-1 display-5">@Model.Count</h1>
+                            <p class="text-muted small mb-0 fw-semibold text-uppercase letter-spacing-1">My Articles</p>
+                        </div>
+                        
+                        <div class="bg-white rounded-4 p-4 shadow-sm border mb-3 text-center" style="border-color: rgba(0,0,0,0.05) !important; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                            <h1 class="fw-bold text-success mb-1 display-5">@Model.Count(n => n.NewsStatus == true)</h1>
+                            <p class="text-muted small mb-0 fw-semibold text-uppercase letter-spacing-1">Published</p>
+                        </div>
+
+                        <div class="bg-white rounded-4 p-4 shadow-sm border mb-auto text-center" style="border-color: rgba(0,0,0,0.05) !important; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                            <h1 class="fw-bold text-warning mb-1 display-5">@Model.Count(n => n.NewsStatus != true)</h1>
+                            <p class="text-muted small mb-0 fw-semibold text-uppercase letter-spacing-1">Pending</p>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-top border-light">
+                            <a asp-action="Manage" class="btn btn-outline-info rounded-pill w-100 py-3 fw-bold shadow-sm transition d-flex align-items-center justify-content-center">
+                                <i class="fas fa-plus bg-info bg-opacity-10 text-info rounded-circle p-1 me-2" style="font-size: 0.7rem;"></i> Create New
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Main Content -->
+                <div class="col-lg-9 p-0 bg-white">
+                    <div class="px-4 px-xl-5 pt-5 pb-4 border-bottom border-light">
+                        <h4 class="fw-bold text-dark mb-0"><i class="fas fa-list-alt text-info me-2"></i>My News Articles</h4>
+                    </div>
+
+                    <div class="px-4 px-xl-5 py-4" style="min-height: 500px;">
+                        @if (Model != null && Model.Any())
+                        {
+                            <div class="table-responsive rounded-4 shadow-sm border-0" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);">
+                                <table class="table table-hover align-middle mb-0 custom-report-table">
+                                    <thead style="background: rgba(99, 102, 241, 0.05); border-bottom: 2px solid rgba(99, 102, 241, 0.1);">
+                                        <tr>
+                                            <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Title</th>
+                                            <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Category</th>
+                                            <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Created Date</th>
+                                            <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Status</th>
+                                            <th class="border-0 px-4 py-3 text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Views</th>
+                                            <th class="border-0 px-4 py-3 text-center text-secondary text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var news in Model.OrderByDescending(n => n.CreatedDate))
+                                        {
+                                            <tr style="transition: all 0.2s ease;">
+                                                <td class="px-4 py-3 border-light">
+                                                    <strong class="text-dark d-block text-truncate" style="max-width: 250px;">@news.NewsTitle</strong>
+                                                    <small class="text-muted d-block text-truncate" style="max-width: 250px;">@news.Headline</small>
+                                                </td>
+                                                <td class="px-4 py-3 border-light">
+                                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2 fw-medium">
+                                                        <i class="fas fa-folder me-1 font-10"></i> @news.Category?.CategoryName
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 py-3 border-light text-muted">
+                                                    <small class="fw-medium d-block"><i class="far fa-calendar-alt me-1"></i> @news.CreatedDate?.ToString("MMM dd, yyyy HH:mm")</small>
+                                                    @if (news.ModifiedDate.HasValue)
+                                                    {
+                                                        <small class="text-muted opacity-75 d-block mt-1">
+                                                            <i class="fas fa-edit font-10"></i> Edited: @news.ModifiedDate?.ToString("MMM dd")
+                                                        </small>
+                                                    }
+                                                </td>
+                                                <td class="px-4 py-3 border-light">
+                                                    @if (news.NewsStatus == true)
+                                                    {
+                                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2 fw-semibold">
+                                                            <i class="fas fa-check-circle me-1"></i> Published
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-2 fw-semibold" style="color: #b45309 !important;">
+                                                            <i class="fas fa-clock me-1"></i> Pending
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td class="px-4 py-3 border-light">
+                                                    <div class="d-flex align-items-center text-secondary">
+                                                        <i class="fas fa-eye me-2 opacity-50"></i>
+                                                        <span class="fw-medium">N/A</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-3 border-light text-center">
+                                                    <a href="@Url.Action("Detail", "Home", new { id = news.NewsArticleId })"
+                                                       class="btn btn-sm btn-light border shadow-sm text-info rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 32px; height: 32px;" target="_blank" title="View">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5 my-5">
+                                <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                                    <i class="fas fa-inbox fa-3x text-info opacity-50"></i>
+                                </div>
+                                <h4 class="text-dark fw-bold mb-2">No Articles Yet</h4>
+                                <p class="text-muted mb-4">You haven't authored any news content. Start writing your first piece today!</p>
+                                <a asp-action="Manage" class="btn btn-primary rounded-pill px-4 shadow-sm hover-elevate">
+                                    <i class="fas fa-pen me-2"></i>Start Writing
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

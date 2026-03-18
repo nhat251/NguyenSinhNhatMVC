@@ -1,0 +1,281 @@
+﻿@model NguyenSinhNhatMVC.ViewModels.NewsArticleViewModel
+
+<div class="modal fade" id="editNewsModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom px-4 py-3 align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 42px; height: 42px;">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0" style="letter-spacing: -0.5px;">Edit Article</h5>
+                        <small class="text-muted" style="font-size: 0.8rem;">Modify the details of this story.</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form id="editNewsForm" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="NewsArticleId" value="@Model.NewsArticleId" />
+                
+                <div class="modal-body px-4 py-4 bg-light bg-opacity-50">
+                    <div class="row g-4">
+                        <!-- Main Content Details -->
+                        <div class="col-lg-8">
+                            <div class="card border-0 shadow-sm rounded-4 h-100">
+                                <div class="card-body p-4">
+                                    <h6 class="fw-bold text-primary mb-4 border-bottom pb-2">
+                                        <i class="fas fa-edit me-2"></i>Content Details
+                                    </h6>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                            Title <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" name="NewsTitle" class="form-control form-control-lg bg-light" value="@Model.NewsTitle" required maxlength="400" />
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                            Headline <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" name="Headline" class="form-control bg-light" value="@Model.Headline" required maxlength="150" />
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                            Article Body <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="richtext-editor-wrapper">
+                                            <textarea name="NewsContent" class="form-control richtext-editor border-0" rows="14">@Html.Raw(Model.NewsContent)</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Publishing Options -->
+                        <div class="col-lg-4">
+                            <div class="d-flex flex-column gap-4 h-100">
+                                <!-- Status Card -->
+                                <div class="card border-0 shadow-sm rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-25">
+                                    <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <h6 class="fw-bold text-dark mb-1">Publishing</h6>
+                                        </div>
+                                        <div class="form-check form-switch m-0" style="transform: scale(1.3);">
+                                            @if (Model.NewsStatus == true)
+                                            {
+                                                <input class="form-check-input ms-0" type="checkbox" name="NewsStatus" value="true" checked />
+                                            }
+                                            else
+                                            {
+                                                <input class="form-check-input ms-0" type="checkbox" name="NewsStatus" value="true" />
+                                            }
+                                            <input type="hidden" name="NewsStatus" value="false" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Category & Tags -->
+                                <div class="card border-0 shadow-sm rounded-4">
+                                    <div class="card-body p-4">
+                                        <h6 class="fw-bold text-info mb-4 border-bottom pb-2">
+                                            <i class="fas fa-tags me-2"></i>Classification
+                                        </h6>
+                                        
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                                Category <span class="text-danger">*</span>
+                                            </label>
+                                            <select name="CategoryId" class="form-select bg-light" required>
+                                                <option value="">-- Select Category --</option>
+                                                @foreach (var category in ViewBag.Categories)
+                                                {
+                                                    if (Model.CategoryId == category.CategoryId)
+                                                    {
+                                                        <option value="@category.CategoryId" selected>@category.CategoryName</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@category.CategoryId">@category.CategoryName</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label fw-bold text-dark mb-2 d-block" style="font-size: 0.9rem;">
+                                                Tags
+                                            </label>
+                                            <div class="d-flex flex-wrap gap-2" style="max-height: 220px; overflow-y: auto;">
+                                                @foreach (var tag in ViewBag.Tags)
+                                                {
+                                                    bool isSelected = Model.SelectedTagIds != null && Model.SelectedTagIds.Contains((int)tag.TagId);
+                                                    <input type="checkbox" class="btn-check" id="edit_tag_@tag.TagId" name="SelectedTagIds" value="@tag.TagId" @(isSelected ? "checked" : "")>
+                                                    <label class="btn btn-outline-primary rounded-pill btn-sm px-3" for="edit_tag_@tag.TagId">@tag.TagName</label>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Multimedia -->
+                                <div class="card border-0 shadow-sm rounded-4 flex-grow-1">
+                                    <div class="card-body p-4">
+                                        <h6 class="fw-bold text-warning mb-4 border-bottom pb-2">
+                                            <i class="fas fa-image me-2"></i>Multimedia
+                                        </h6>
+
+                                        <label class="form-label fw-bold text-dark mb-3" style="font-size: 0.9rem;">
+                                            Banner Image
+                                        </label>
+                                        
+                                        <!-- Toggle Upload vs URL -->
+                                        <div class="d-flex bg-light p-1 rounded-pill mb-3">
+                                            <input type="radio" class="btn-check" name="ImageSourceType" id="editSrcUpload" value="upload" onchange="toggleEditImageSource('upload')">
+                                            <label class="btn btn-sm btn-outline-secondary rounded-pill border-0 flex-grow-1" for="editSrcUpload">Upload File</label>
+
+                                            <input type="radio" class="btn-check" name="ImageSourceType" id="editSrcUrl" value="url" onchange="toggleEditImageSource('url')">
+                                            <label class="btn btn-sm btn-outline-secondary rounded-pill border-0 flex-grow-1" for="editSrcUrl">Image URL</label>
+                                        </div>
+
+                                        <!-- File Input -->
+                                        <div id="editUploadInputSection" class="d-none">
+                                            <input type="file" name="ImageFile" class="form-control form-control-sm bg-light mb-3" accept="image/*" onchange="previewEditImage(event)" />
+                                        </div>
+
+                                        <!-- URL Input -->
+                                        <div id="editUrlInputSection" class="d-none">
+                                            <input type="url" name="NewsSource" class="form-control form-control-sm bg-light mb-3" value="@Model.NewsSource" placeholder="https://..." oninput="previewEditImageUrl(this.value)" />
+                                        </div>
+                                        
+                                        <!-- Preview Area -->
+                                        <div class="text-center bg-light rounded-3 overflow-hidden border border-dashed border-2 p-1" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
+                                            <img id="editImagePreview" class="img-fluid d-none w-100 object-fit-cover rounded-2" style="height: 150px;" />
+                                            <div class="text-muted small" id="editImagePlaceholder">
+                                                <i class="fas fa-mountain fa-3x mb-2 opacity-25 d-block"></i>
+                                                <span class="opacity-75" id="editImagePlaceholderText">Preview Image</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-white border-top px-4 py-3">
+                    <button type="button" class="btn btn-light fw-bold px-4 rounded-pill" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-warning fw-bold px-4 rounded-pill shadow-sm text-dark">
+                        <i class="fas fa-save me-2"></i>Update Article
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        const initialSrc = $('input[name="NewsSource"]').val();
+        
+        if (initialSrc && initialSrc.startsWith('http')) {
+            $('#editSrcUrl').prop('checked', true);
+            toggleEditImageSource('url');
+            previewEditImageUrl(initialSrc);
+        } else {
+            $('#editSrcUpload').prop('checked', true);
+            toggleEditImageSource('upload');
+            if (initialSrc) {
+                 $('#editImagePreview').attr('src', initialSrc).removeClass('d-none');
+                 $('#editImagePlaceholder').addClass('d-none');
+            }
+        }
+    });
+
+    function toggleEditImageSource(type) {
+        if (type === 'upload') {
+            $('#editUploadInputSection').removeClass('d-none');
+            $('#editUrlInputSection').addClass('d-none');
+            $('input[name="NewsSource"]').val(''); // clear URL on switch so Backend uses ImageFile
+            $('#editImagePlaceholderText').text('Select an image file');
+        } else {
+            $('#editUploadInputSection').addClass('d-none');
+            $('#editUrlInputSection').removeClass('d-none');
+            $('input[name="ImageFile"]').val(''); // clear File on switch
+            $('#editImagePlaceholderText').text('Review URL image');
+        }
+    }
+
+    function previewEditImage(event) {
+        const preview = $('#editImagePreview');
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.attr('src', e.target.result).removeClass('d-none');
+                $('#editImagePlaceholder').addClass('d-none');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.addClass('d-none');
+            $('#editImagePlaceholder').removeClass('d-none');
+        }
+    }
+
+    function previewEditImageUrl(url) {
+        if (url && url.trim().length > 0) {
+            $('#editImagePreview').attr('src', url).removeClass('d-none');
+            $('#editImagePlaceholder').addClass('d-none');
+        } else {
+            $('#editImagePreview').attr('src', '').addClass('d-none');
+            $('#editImagePlaceholder').removeClass('d-none');
+        }
+    }
+
+    $('#editNewsForm').on('submit', function(e) {
+        e.preventDefault();
+
+        if (typeof tinymce !== 'undefined') {
+            tinymce.triggerSave();
+            $('textarea.richtext-editor').removeAttr('required');
+        }
+
+        const formData = new FormData(this);
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalBtnContent = submitBtn.html();
+
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Updating...');
+
+        $.ajax({
+            url: '@Url.Action("Edit", "NewsArticle")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    alert('News Article updated successfully!');
+                    $('#editNewsModal').modal('hide');
+                    location.reload();
+                } else {
+                    alert('Error: ' + response.message);
+                    submitBtn.prop('disabled', false).html(originalBtnContent);
+                }
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+                alert('Server error ' + xhr.status + '. Check console for details.');
+                submitBtn.prop('disabled', false).html(originalBtnContent);
+            }
+        });
+    });
+</script>

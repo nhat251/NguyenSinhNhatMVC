@@ -1,0 +1,127 @@
+﻿@model List<DataAccessObjects.Entities.NewsArticle>
+
+@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4 px-4">
+<!-- Hero Section - Minimalist -->
+    <div class="hero-section rounded-4 mb-5 p-5 text-center" style="background-color: var(--minimal-bg); border: 1px solid var(--color-border);">
+        <div class="position-relative z-1 py-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm mb-4" style="width: 80px; height: 80px;">
+                <i class="fas fa-newspaper fa-2x text-primary"></i>
+            </div>
+            
+            <h1 class="display-4 fw-bold mb-3 text-dark" style="letter-spacing: -1px;">
+                FU News Management
+            </h1>
+            <p class="lead mb-4 mx-auto text-muted" style="max-width: 600px; font-size: 1.15rem;">
+                Stay updated with the latest news, events, and announcements from FPT University.
+            </p>
+            
+            @if (ViewBag.SearchTerm == null && ViewBag.CategoryName == null)
+            {
+                <a href="#news-grid" class="btn btn-primary px-4 py-3 rounded-pill fw-bold shadow-sm mt-2">
+                    Explore News <i class="fas fa-arrow-down ms-2"></i>
+                </a>
+            }
+        </div>
+        
+        <hr class="my-4 opacity-25">
+        <div class="position-relative z-1 d-flex gap-3 flex-wrap">
+            @if (ViewBag.SearchTerm != null)
+            {
+                <div class="badge bg-white text-dark shadow-sm px-4 py-2 rounded-pill border d-flex align-items-center" style="font-size: 0.9rem;">
+                    <i class="fas fa-search me-2 text-primary"></i> 
+                    <span class="text-muted me-1">Search Results for:</span>
+                    <strong>"@ViewBag.SearchTerm"</strong>
+                </div>
+            }
+            @if (ViewBag.CategoryName != null)
+            {
+                <div class="badge bg-white text-dark shadow-sm px-4 py-2 rounded-pill border d-flex align-items-center" style="font-size: 0.9rem;">
+                    <i class="fas fa-folder me-2 text-info"></i>
+                    <span class="text-muted me-1">Category:</span>
+                    <strong>@ViewBag.CategoryPath</strong>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- News Grid -->
+    @if (Model != null && Model.Any())
+    {
+        <div id="news-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 pb-5">
+            @{ int delay = 0; }
+            @foreach (var news in Model)
+            {
+                <div class="col fade-in-up" style="animation-delay: @(delay)s; animation-fill-mode: both;">
+                    <div class="card h-100 border rounded-4 overflow-hidden shadow-sm" style="background-color: var(--color-white); transition: all 0.3s ease;">
+                        <div class="position-relative overflow-hidden" style="height: 200px;">
+                            @if (!string.IsNullOrEmpty(news.NewsSource))
+                            {
+                                <img src="@news.NewsSource" class="card-img-top w-100 h-100 object-fit-cover" alt="@news.NewsTitle">
+                            }
+                            else
+                            {
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                                    <i class="fas fa-image fa-3x text-muted opacity-25"></i>
+                                </div>
+                            }
+                            <div class="position-absolute top-0 end-0 m-3 d-flex gap-2">
+                                @if (news.NewsStatus == true)
+                                {
+                                    <span class="badge bg-success shadow-sm rounded-pill px-3 py-2">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark shadow-sm rounded-pill px-3 py-2">Pending</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="mb-3 d-flex align-items-center justify-content-between">
+                                <span class="badge bg-light text-primary border rounded-pill px-3 py-2 fw-bold" style="font-size: 0.75rem;">
+                                    <i class="fas fa-folder me-1"></i> @news.Category?.CategoryName
+                                </span>
+                                <small class="text-muted fw-medium d-flex align-items-center">
+                                    <i class="far fa-calendar-alt me-1"></i> @news.CreatedDate?.ToString("MMM dd, yyyy")
+                                </small>
+                            </div>
+                            
+                            <h5 class="card-title fw-bold mb-3 line-clamp-2 text-dark" style="font-size: 1.15rem; line-height: 1.4;">@news.NewsTitle</h5>
+                            <p class="card-text text-muted small flex-grow-1 line-clamp-3 mb-4" style="line-height: 1.6;">@news.Headline</p>
+
+                            @if (news.Tags != null && news.Tags.Any())
+                            {
+                                <div class="mb-4 d-flex flex-wrap gap-2">
+                                    @foreach (var tag in news.Tags.Take(3))
+                                    {
+                                        <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium" style="font-size: 0.7rem;">#@tag.TagName</span>
+                                    }
+                                </div>
+                            }
+                            
+                            <a asp-controller="Home" asp-action="Detail" asp-route-id="@news.NewsArticleId"
+                               class="btn btn-outline-primary rounded-pill w-100 py-2 fw-bold mt-auto border-2">
+                                Read Article <i class="fas fa-arrow-right ms-2 fs-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                delay += (int)0.1;
+                if(delay > 0.5) delay = 0; // limit delay to not wait too long
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 fade-in-up">
+            <i class="fas fa-inbox fa-5x mb-3" style="color: var(--color-text-light) !important;"></i>
+            <h3 class="text-muted mt-3">No news articles found</h3>
+            <p class="text-muted">Check back later for updates</p>
+        </div>
+    }
+</div>

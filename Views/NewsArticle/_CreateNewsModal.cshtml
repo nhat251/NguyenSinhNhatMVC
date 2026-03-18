@@ -1,0 +1,243 @@
+@model NguyenSinhNhatMVC.ViewModels.NewsArticleViewModel
+
+<div class="modal fade" id="createNewsModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom px-4 py-3 align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 42px; height: 42px;">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0" style="letter-spacing: -0.5px;">Create News Article</h5>
+                        <small class="text-muted" style="font-size: 0.8rem;">Fill in the details below to publish a new story.</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form id="createNewsForm" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-body px-4 py-4 bg-light bg-opacity-50">
+                    <div class="row g-4">
+                        <!-- Main Content Details -->
+                        <div class="col-lg-8">
+                            <div class="card border-0 shadow-sm rounded-4 h-100">
+                                <div class="card-body p-4">
+                                    <h6 class="fw-bold text-primary mb-4 border-bottom pb-2">
+                                        <i class="fas fa-edit me-2"></i>Content Details
+                                    </h6>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                            Title <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" name="NewsTitle" class="form-control form-control-lg bg-light" required maxlength="400" placeholder="Enter an engaging title..." />
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                            Headline <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" name="Headline" class="form-control bg-light" required maxlength="150" placeholder="A brief summary of the article..." />
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                            Article Body <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="richtext-editor-wrapper">
+                                            <textarea name="NewsContent" class="form-control richtext-editor border-0" rows="14"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Publishing Options -->
+                        <div class="col-lg-4">
+                            <div class="d-flex flex-column gap-4 h-100">
+                                <!-- Category & Tags -->
+                                <div class="card border-0 shadow-sm rounded-4">
+                                    <div class="card-body p-4">
+                                        <h6 class="fw-bold text-info mb-4 border-bottom pb-2">
+                                            <i class="fas fa-tags me-2"></i>Classification
+                                        </h6>
+                                        
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                                                Category <span class="text-danger">*</span>
+                                            </label>
+                                            <select name="CategoryId" class="form-select bg-light" required>
+                                                <option value="">-- Select Category --</option>
+                                                @foreach (var category in ViewBag.Categories)
+                                                {
+                                                    <option value="@category.CategoryId">@category.CategoryName</option>
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label fw-bold text-dark mb-2 d-block" style="font-size: 0.9rem;">
+                                                Tags
+                                            </label>
+                                            <div class="d-flex flex-wrap gap-2" style="max-height: 220px; overflow-y: auto;">
+                                                @foreach (var tag in ViewBag.Tags)
+                                                {
+                                                    <input type="checkbox" class="btn-check" id="tag_@tag.TagId" name="SelectedTagIds" value="@tag.TagId">
+                                                    <label class="btn btn-outline-primary rounded-pill btn-sm px-3" for="tag_@tag.TagId">@tag.TagName</label>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Multimedia -->
+                                <div class="card border-0 shadow-sm rounded-4 flex-grow-1">
+                                    <div class="card-body p-4">
+                                        <h6 class="fw-bold text-warning mb-4 border-bottom pb-2">
+                                            <i class="fas fa-image me-2"></i>Multimedia
+                                        </h6>
+
+                                        <label class="form-label fw-bold text-dark mb-3" style="font-size: 0.9rem;">
+                                            Banner Image
+                                        </label>
+                                        
+                                        <!-- Toggle Upload vs URL -->
+                                        <div class="d-flex bg-light p-1 rounded-pill mb-3">
+                                            <input type="radio" class="btn-check" name="ImageSourceType" id="srcUpload" value="upload" checked onchange="toggleImageSource('upload')">
+                                            <label class="btn btn-sm btn-outline-secondary rounded-pill border-0 flex-grow-1" for="srcUpload">Upload File</label>
+
+                                            <input type="radio" class="btn-check" name="ImageSourceType" id="srcUrl" value="url" onchange="toggleImageSource('url')">
+                                            <label class="btn btn-sm btn-outline-secondary rounded-pill border-0 flex-grow-1" for="srcUrl">Image URL</label>
+                                        </div>
+
+                                        <!-- File Input -->
+                                        <div id="uploadInputSection">
+                                            <input type="file" name="ImageFile" class="form-control form-control-sm bg-light mb-3" accept="image/*" onchange="previewImage(event)" />
+                                        </div>
+
+                                        <!-- URL Input -->
+                                        <div id="urlInputSection" class="d-none">
+                                            <input type="url" name="NewsSource" class="form-control form-control-sm bg-light mb-3" placeholder="https://..." oninput="previewImageUrl(this.value)" />
+                                        </div>
+                                        
+                                        <!-- Preview Area -->
+                                        <div class="text-center bg-light rounded-3 overflow-hidden border border-dashed border-2 p-1" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
+                                            <img id="createImagePreview" class="img-fluid d-none w-100 object-fit-cover rounded-2" style="height: 150px;" />
+                                            <div class="text-muted small" id="createImagePlaceholder">
+                                                <i class="fas fa-mountain fa-3x mb-2 opacity-25 d-block"></i>
+                                                <span class="opacity-75">Preview Image</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-white border-top px-4 py-3">
+                    <button type="button" class="btn btn-light fw-bold px-4 rounded-pill" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm">
+                        <i class="fas fa-paper-plane me-2"></i>Publish Article
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Handle toggle between file upload and URL
+    function toggleImageSource(type) {
+        if (type === 'upload') {
+            $('#uploadInputSection').removeClass('d-none');
+            $('#urlInputSection').addClass('d-none');
+            $('input[name="NewsSource"]').val(''); // clear URL
+        } else {
+            $('#uploadInputSection').addClass('d-none');
+            $('#urlInputSection').removeClass('d-none');
+            $('input[name="ImageFile"]').val(''); // clear file
+        }
+        // reset preview
+        $('#createImagePreview').attr('src', '').addClass('d-none');
+        $('#createImagePlaceholder').removeClass('d-none');
+    }
+
+    // Handle File Preview
+    function previewImage(event) {
+        const preview = $('#createImagePreview');
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.attr('src', e.target.result).removeClass('d-none');
+                $('#createImagePlaceholder').addClass('d-none');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.addClass('d-none');
+            $('#createImagePlaceholder').removeClass('d-none');
+        }
+    }
+
+    // Handle URL Preview
+    function previewImageUrl(url) {
+        if (url && url.trim().length > 0) {
+            $('#createImagePreview').attr('src', url).removeClass('d-none');
+            $('#createImagePlaceholder').addClass('d-none');
+        } else {
+            $('#createImagePreview').attr('src', '').addClass('d-none');
+            $('#createImagePlaceholder').removeClass('d-none');
+        }
+    }
+
+    // Form submission
+    $('#createNewsForm').on('submit', function(e) {
+        e.preventDefault();
+
+        if (typeof tinymce !== 'undefined') {
+            tinymce.triggerSave();
+        }
+
+        const content = $('textarea[name="NewsContent"]').val();
+        if (!content || content.trim() === '') {
+            alert("Article body content is required");
+            return;
+        }
+
+        const formData = new FormData(this);
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalBtnContent = submitBtn.html();
+
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Publishing...');
+
+        $.ajax({
+            url: '@Url.Action("Create", "NewsArticle")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    alert('News Article created successfully!');
+                    $('#createNewsModal').modal('hide');
+                    location.reload();
+                } else {
+                    alert('Error: ' + response.message);
+                    submitBtn.prop('disabled', false).html(originalBtnContent);
+                }
+            },
+            error: function(xhr) {
+                alert('Server error ' + xhr.status);
+                submitBtn.prop('disabled', false).html(originalBtnContent);
+            }
+        });
+    });
+</script>

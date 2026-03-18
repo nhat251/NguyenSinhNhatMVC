@@ -1,0 +1,100 @@
+@model NguyenSinhNhatMVC.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FU News Management</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap & FontAwesome -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="~/css/custom-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login-page.css" asp-append-version="true" />
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <!-- LEFT PANEL (BRANDING / IMAGE) -->
+        <div class="login-side-image d-none d-lg-flex">
+            <div class="login-image-content">
+                <i class="fas fa-newspaper fa-3x "></i>
+                <h1 class="text-white">Welcome to<br/>FU News Management</h1>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL (FORM) -->
+        <div class="login-side-form">
+            <!-- Main Login Area -->
+            <div class="login-form-wrapper">
+                <div class="login-header-text">
+                    <h1>Sign In</h1>
+                    <p>Enter your credentials to continue</p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (!string.IsNullOrEmpty(ViewData["ReturnUrl"]?.ToString()))
+                    {
+                        <input asp-for="ReturnUrl" type="hidden" />
+                    }
+
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                    <!-- Email Input -->
+                    <div class="form-group-custom">
+                        <input asp-for="Email" class="form-control" placeholder="Email Address" autofocus autocomplete="off"/>
+                        <span asp-validation-for="Email" class="field-validation-error"></span>
+                    </div>
+
+                    <!-- Password Input -->
+                    <div class="form-group-custom mb-1">
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Password" autocomplete="current-password"/>
+                        <span asp-validation-for="Password" class="field-validation-error"></span>
+                    </div>
+
+                    <!-- Options -->
+                    <div class="form-check mb-4 mt-4">
+                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe" style="font-size: 0.875rem;">
+                            Keep me signed in
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-login-main">
+                        Continue
+                    </button>
+                    
+                    <div class="login-divider">Or log in with</div>
+
+                    <!-- Google Button -->
+                    <a href="@Url.Action("GoogleLogin", "Account")" class="btn-google">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google">
+                        Google
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>
