@@ -1,0 +1,120 @@
+@page "/news/manage"
+@model NguyenSinhNhatMVC.Pages.News.Manage.IndexModel
+@{
+    ViewData["Title"] = "Manage news";
+}
+
+<section class="page-hero mb-4">
+    <div class="section-toolbar">
+        <div>
+            <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Editorial dashboard</span>
+            <h1 class="page-hero-title">Manage all news articles.</h1>
+            <p class="page-hero-copy mb-0">Search, review, approve, and maintain the full article pipeline from one place.</p>
+        </div>
+        <a asp-page="/News/Manage/Create" class="btn btn-primary">Create article</a>
+    </div>
+</section>
+
+<section class="page-surface p-4 p-lg-5">
+    <div class="stat-grid mb-4">
+        <div class="metric-card">
+            <small class="text-uppercase text-muted fw-semibold">Total</small>
+            <h3 class="fw-bold mt-2">@Model.TotalArticles</h3>
+        </div>
+        <div class="metric-card">
+            <small class="text-uppercase text-muted fw-semibold">Published</small>
+            <h3 class="fw-bold text-success mt-2">@Model.PublishedArticles</h3>
+        </div>
+        <div class="metric-card">
+            <small class="text-uppercase text-muted fw-semibold">Pending</small>
+            <h3 class="fw-bold text-warning mt-2">@Model.PendingArticles</h3>
+        </div>
+    </div>
+
+    <div class="section-toolbar mb-4">
+        <form method="get" class="search-form">
+            <input name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Search title, headline, content" />
+            <select asp-for="Status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="active">Published</option>
+                <option value="pending">Pending</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a asp-page="/News/Manage/Index" class="btn btn-secondary">Reset</a>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Author</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Articles.Items.Any())
+                {
+                    @foreach (var article in Model.Articles.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@article.NewsTitle</div>
+                                <small class="text-muted">@article.Headline</small>
+                            </td>
+                            <td>@article.Category?.CategoryName</td>
+                            <td>@article.CreatedBy?.AccountName</td>
+                            <td>@article.CreatedDate?.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="badge @(article.NewsStatus == true ? "bg-success" : "bg-warning")">
+                                    @(article.NewsStatus == true ? "Published" : "Pending")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-page="/News/Details" asp-route-id="@article.NewsArticleId" class="btn btn-sm btn-outline-secondary">View</a>
+                                    @if (!(article.NewsStatus == true && article.UpdatedById == null))
+                                    {
+                                        <a asp-page="/News/Manage/Edit" asp-route-id="@article.NewsArticleId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        @if (Model.CanPublish && article.NewsStatus != true)
+                                        {
+                                            <a asp-page="/News/Manage/Review" asp-route-id="@article.NewsArticleId" class="btn btn-sm btn-outline-info">Review</a>
+                                            <form method="post" asp-page-handler="Approve" asp-route-id="@article.NewsArticleId">
+                                                <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+                                                <input type="hidden" name="status" value="@Model.Status" />
+                                                <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Publish</button>
+                                            </form>
+                                        }
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@article.NewsArticleId" onsubmit="return confirm('Delete this article?');">
+                                            <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+                                            <input type="hidden" name="status" value="@Model.Status" />
+                                            <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-newspaper fa-2x mb-3"></i>
+                            <div>No articles found.</div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+

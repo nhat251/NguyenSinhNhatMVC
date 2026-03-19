@@ -1,0 +1,144 @@
+@page "/"
+@model NguyenSinhNhatMVC.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="page-hero mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Campus newsroom</span>
+            <h1 class="page-hero-title">@Model.PageHeading</h1>
+            <p class="page-hero-copy mb-0">@Model.PageSubheading</p>
+        </div>
+        <div class="col-lg-4">
+            <div class="stat-grid">
+                <div class="metric-card">
+                    <small class="text-uppercase text-muted fw-semibold">Visible now</small>
+                    <h3 class="fw-bold text-primary mt-2">@Model.Articles.TotalCount</h3>
+                </div>
+                <div class="metric-card">
+                    <small class="text-uppercase text-muted fw-semibold">Categories</small>
+                    <h3 class="fw-bold mt-2">@Model.Categories.Count</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="page-surface p-4 p-lg-5">
+    <div class="section-toolbar mb-4">
+        <form method="get" class="search-form">
+            <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Search by title, headline, or content" />
+            <select asp-for="CategoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.CategoryId">@category.CategoryName</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a asp-page="/Index" class="btn btn-secondary">Reset</a>
+        </form>
+    </div>
+
+    @if (Model.Categories.Any())
+    {
+        <div class="filter-pills mb-4">
+            <a asp-page="/Index" class="btn @(Model.CategoryId == null ? "btn-primary" : "btn-outline-primary")">All</a>
+            @foreach (var category in Model.Categories.Take(8))
+            {
+                <a asp-page="/Index"
+                   asp-route-categoryId="@category.CategoryId"
+                   class="btn @(Model.CategoryId == category.CategoryId ? "btn-primary" : "btn-outline-primary")">
+                    @category.CategoryName
+                </a>
+            }
+        </div>
+    }
+
+    @if (Model.Articles.Items.Any())
+    {
+        <div class="news-grid">
+            @foreach (var article in Model.Articles.Items)
+            {
+                <article class="news-card d-flex flex-column">
+                    <div class="news-card-media">
+                        @if (!string.IsNullOrWhiteSpace(article.NewsSource))
+                        {
+                            <img src="@article.NewsSource" alt="@article.NewsTitle" />
+                        }
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <span class="badge @(article.NewsStatus == true ? "bg-success" : "bg-warning")">
+                                @(article.NewsStatus == true ? "Published" : "Pending")
+                            </span>
+                            <small class="text-muted">@article.CreatedDate?.ToString("dd MMM yyyy")</small>
+                        </div>
+                        <div class="mb-3">
+                            <div class="small text-uppercase text-muted fw-semibold mb-2">@article.Category?.CategoryName</div>
+                            <h4 class="h5 fw-bold">@article.NewsTitle</h4>
+                            <p class="text-muted mb-0">@article.Headline</p>
+                        </div>
+                        @if (article.Tags.Any())
+                        {
+                            <div class="tag-list mb-4">
+                                @foreach (var tag in article.Tags.Take(3))
+                                {
+                                    <span class="tag-pill">#@tag.TagName</span>
+                                }
+                            </div>
+                        }
+                        <a asp-page="/News/Details" asp-route-id="@article.NewsArticleId" class="btn btn-outline-primary mt-auto">
+                            Read article
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (Model.Articles.TotalPages > 1)
+        {
+            <div class="pagination-wrap">
+                <small class="text-muted">Page @Model.Articles.PageIndex of @Model.Articles.TotalPages</small>
+                <nav aria-label="Pagination">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.Articles.HasPreviousPage ? "" : "disabled")">
+                            <a class="page-link"
+                               asp-page="/Index"
+                               asp-route-pageNumber="@(Model.Articles.PageIndex - 1)"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-categoryId="@Model.CategoryId">Previous</a>
+                        </li>
+                        @for (var pageNumber = 1; pageNumber <= Model.Articles.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Articles.PageIndex ? "active" : "")">
+                                <a class="page-link"
+                                   asp-page="/Index"
+                                   asp-route-pageNumber="@(pageNumber)"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-categoryId="@Model.CategoryId">@(pageNumber)</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Articles.HasNextPage ? "" : "disabled")">
+                            <a class="page-link"
+                               asp-page="/Index"
+                               asp-route-pageNumber="@(Model.Articles.PageIndex + 1)"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-categoryId="@Model.CategoryId">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-newspaper fa-3x mb-3 text-muted"></i>
+            <h3 class="h4">No matching articles</h3>
+            <p class="mb-0">Try a different keyword or reset the current filters.</p>
+        </div>
+    }
+</section>

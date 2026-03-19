@@ -1,0 +1,15 @@
+@page "/error"
+@model NguyenSinhNhatMVC.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<section class="page-hero text-center">
+    <span class="badge bg-danger px-3 py-2 rounded-pill mb-3">Unexpected issue</span>
+    <h1 class="page-hero-title">Something went wrong.</h1>
+    <p class="page-hero-copy mx-auto">The request could not be completed. Return to the newsroom or sign in again if the issue persists.</p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <a asp-page="/Index" class="btn btn-primary">Go home</a>
+        <a asp-page="/Account/Login" class="btn btn-secondary">Sign in</a>
+    </div>
+</section>

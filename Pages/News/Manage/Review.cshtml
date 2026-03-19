@@ -1,0 +1,64 @@
+@page "/news/manage/review/{id}"
+@model NguyenSinhNhatMVC.Pages.News.Manage.ReviewModel
+@{
+    ViewData["Title"] = Model.Article?.NewsTitle ?? "Review article";
+}
+
+@if (Model.Article != null)
+{
+    <section class="page-hero mb-4">
+        <div class="section-toolbar">
+            <div>
+                <a asp-page="/News/Manage/Index" class="btn btn-secondary mb-4">Back to queue</a>
+                <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Review article</span>
+                <h1 class="page-hero-title">@Model.Article.NewsTitle</h1>
+                <p class="page-hero-copy">@Model.Article.Headline</p>
+                <div class="article-meta mt-4">
+                    <span><i class="fas fa-folder"></i>@Model.Article.Category?.CategoryName</span>
+                    <span><i class="fas fa-user"></i>@(Model.Article.CreatedBy?.AccountName ?? "Unknown author")</span>
+                    <span><i class="fas fa-calendar"></i>@Model.Article.CreatedDate?.ToString("dd MMM yyyy HH:mm")</span>
+                    <span><i class="fas fa-circle"></i>@(Model.Article.NewsStatus == true ? "Published" : "Pending review")</span>
+                </div>
+            </div>
+
+            <div class="review-action-panel">
+                @if (Model.Article.NewsStatus != true)
+                {
+                    <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Article.NewsArticleId" class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Publish article</button>
+                        <a asp-page="/News/Manage/Edit" asp-route-id="@Model.Article.NewsArticleId" class="btn btn-outline-primary">Edit before publishing</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="metric-card">
+                        <small class="text-uppercase text-muted fw-semibold">Status</small>
+                        <h3 class="fw-bold text-success mt-2">Published</h3>
+                        <p class="mb-0 text-muted small">This article is already visible to readers.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <article class="page-surface p-4 p-lg-5">
+        @if (!string.IsNullOrWhiteSpace(Model.Article.NewsSource))
+        {
+            <img src="@Model.Article.NewsSource" alt="@Model.Article.NewsTitle" class="img-fluid rounded-4 mb-4" />
+        }
+
+        @if (Model.Article.Tags.Any())
+        {
+            <div class="tag-list mb-4">
+                @foreach (var tag in Model.Article.Tags)
+                {
+                    <span class="tag-pill">#@tag.TagName</span>
+                }
+            </div>
+        }
+
+        <div class="news-body">
+            @Html.Raw(Model.Article.NewsContent)
+        </div>
+    </article>
+}

@@ -1,0 +1,100 @@
+@page "/admin/accounts"
+@model NguyenSinhNhatMVC.Pages.Admin.Accounts.IndexModel
+@{
+    ViewData["Title"] = "Accounts";
+}
+
+<section class="page-hero mb-4">
+    <div class="section-toolbar">
+        <div>
+            <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Administrator area</span>
+            <h1 class="page-hero-title">Manage system accounts.</h1>
+            <p class="page-hero-copy mb-0">Create, edit, and remove users without leaving the page-driven admin workflow.</p>
+        </div>
+        <a asp-page="/Admin/Accounts/Create" class="btn btn-primary">Create account</a>
+    </div>
+</section>
+
+<section class="page-surface p-4 p-lg-5">
+    <div class="section-toolbar mb-4">
+        <form method="get" class="search-form">
+            <input name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Search by name or email" />
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-page="/Admin/Accounts/Index" class="btn btn-secondary">Reset</a>
+        </form>
+        <div class="metric-card">
+            <small class="text-uppercase text-muted fw-semibold">Accounts</small>
+            <h3 class="fw-bold mt-2">@Model.Accounts.TotalCount</h3>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Accounts.Items.Any())
+                {
+                    @foreach (var account in Model.Accounts.Items)
+                    {
+                        <tr>
+                            <td>#@account.AccountId</td>
+                            <td class="fw-semibold">@account.AccountName</td>
+                            <td>@account.AccountEmail</td>
+                            <td><span class="badge bg-primary">@account.RoleName</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-page="/Admin/Accounts/Edit" asp-route-id="@account.AccountId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@account.AccountId" onsubmit="return confirm('Delete this account?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-users-slash fa-2x mb-3"></i>
+                            <div>No accounts found.</div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Accounts.TotalPages > 1)
+    {
+        <div class="pagination-wrap">
+            <small class="text-muted">Page @Model.Accounts.PageIndex of @Model.Accounts.TotalPages</small>
+            <nav aria-label="Pagination">
+                <ul class="pagination mb-0">
+                    <li class="page-item @(Model.Accounts.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-page="/Admin/Accounts/Index" asp-route-pageNumber="@(Model.Accounts.PageIndex - 1)" asp-route-searchTerm="@Model.SearchTerm">Previous</a>
+                    </li>
+                    @for (var pageNumber = 1; pageNumber <= Model.Accounts.TotalPages; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Accounts.PageIndex ? "active" : "")">
+                            <a class="page-link" asp-page="/Admin/Accounts/Index" asp-route-pageNumber="@(pageNumber)" asp-route-searchTerm="@Model.SearchTerm">@(pageNumber)</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Accounts.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-page="/Admin/Accounts/Index" asp-route-pageNumber="@(Model.Accounts.PageIndex + 1)" asp-route-searchTerm="@Model.SearchTerm">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</section>

@@ -1,0 +1,81 @@
+@page "/account/login"
+@model NguyenSinhNhatMVC.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in | FU News Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/custom-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="mesh-bg-animated">
+    <main class="login-shell">
+        <section class="login-card-shell">
+            <div class="login-brand-panel">
+                <div>
+                    <span class="badge bg-white text-primary px-3 py-2 rounded-pill mb-4">Refactored with Razor Pages</span>
+                    <h1 class="display-5 fw-bold mb-3">Manage campus news with less friction.</h1>
+                    <p class="text-white-50 mb-0">Cleaner navigation, simpler CRUD flows, and a layout built for editors, staff, lecturers, and administrators.</p>
+                </div>
+                <div class="stat-grid">
+                    <div class="login-stat">
+                        <small class="text-uppercase text-white-50">Workflow</small>
+                        <h3 class="fw-bold mt-2 mb-1">Page-driven</h3>
+                        <p class="mb-0 text-white-50">No modal maze, no controller sprawl.</p>
+                    </div>
+                    <div class="login-stat">
+                        <small class="text-uppercase text-white-50">Access</small>
+                        <h3 class="fw-bold mt-2 mb-1">Role-aware</h3>
+                        <p class="mb-0 text-white-50">Admin, staff, lecturer, one shared surface.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="login-form-panel">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-2">Sign in</h2>
+                    <p class="text-muted mb-0">Use your system account@(Model.IsGoogleConfigured ? " or continue with Google." : ".")</p>
+                </div>
+
+                <form method="post" class="d-grid gap-3">
+                    <input asp-for="Input.ReturnUrl" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
+
+                    <div>
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" class="form-control" placeholder="name@fpt.edu.vn" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <input asp-for="Input.Password" class="form-control" placeholder="Your password" />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary py-3">Continue to dashboard</button>
+                    @if (Model.IsGoogleConfigured)
+                    {
+                        <a asp-page-handler="Google" asp-route-returnUrl="@Model.Input.ReturnUrl" class="btn btn-secondary py-3">
+                            <i class="fab fa-google me-2"></i>Continue with Google
+                        </a>
+                    }
+                    <a asp-page="/Index" class="btn btn-link text-decoration-none">Browse published articles first</a>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <partial name="~/Pages/Shared/_ValidationScriptsPartial.cshtml" />
+</body>
+</html>

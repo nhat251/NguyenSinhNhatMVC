@@ -1,0 +1,63 @@
+@page "/account/profile"
+@model NguyenSinhNhatMVC.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "My profile";
+}
+
+<section class="page-hero mb-4">
+    <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Personal workspace</span>
+    <h1 class="page-hero-title">Manage your profile details.</h1>
+    <p class="page-hero-copy">Keep your display name current and rotate your password when needed.</p>
+</section>
+
+<section class="form-card">
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="panel-card p-4 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="brand-icon">
+                            @(Model.Input.AccountName.FirstOrDefault().ToString().ToUpperInvariant())
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">@Model.Input.AccountName</h2>
+                            <p class="text-muted mb-0">@Model.Input.AccountEmail</p>
+                        </div>
+                    </div>
+                    <span class="badge bg-primary">@Model.Input.RoleName</span>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <form method="post" class="d-grid gap-3">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
+                    <div>
+                        <label asp-for="Input.AccountEmail" class="form-label"></label>
+                        <input asp-for="Input.AccountEmail" class="form-control" disabled />
+                    </div>
+                    <div>
+                        <label asp-for="Input.RoleName" class="form-label"></label>
+                        <input asp-for="Input.RoleName" class="form-control" disabled />
+                    </div>
+                    <div>
+                        <label asp-for="Input.AccountName" class="form-label"></label>
+                        <input asp-for="Input.AccountName" class="form-control" />
+                        <span asp-validation-for="Input.AccountName" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Input.NewPassword" class="form-label">New password</label>
+                        <input asp-for="Input.NewPassword" class="form-control" placeholder="Leave blank to keep the current password" />
+                        <span asp-validation-for="Input.NewPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <a asp-page="/Index" class="btn btn-secondary">Back</a>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

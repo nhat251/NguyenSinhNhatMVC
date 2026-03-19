@@ -1,0 +1,52 @@
+@page "/admin/categories/edit/{id:int}"
+@model NguyenSinhNhatMVC.Pages.Admin.Categories.EditModel
+@{
+    ViewData["Title"] = "Edit category";
+}
+
+<section class="page-hero mb-4">
+    <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Category editor</span>
+    <h1 class="page-hero-title">Edit category details.</h1>
+    <p class="page-hero-copy">Prevent circular structures and keep the content tree understandable.</p>
+</section>
+
+<section class="form-card">
+    <div class="card-body">
+        <form method="post" class="d-grid gap-3">
+            <input asp-for="Input.CategoryId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
+            <div>
+                <label asp-for="Input.CategoryName" class="form-label"></label>
+                <input asp-for="Input.CategoryName" class="form-control" />
+                <span asp-validation-for="Input.CategoryName" class="text-danger small"></span>
+            </div>
+            <div>
+                <label asp-for="Input.CategoryDesciption" class="form-label"></label>
+                <textarea asp-for="Input.CategoryDesciption" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Input.CategoryDesciption" class="text-danger small"></span>
+            </div>
+            <div>
+                <label asp-for="Input.ParentCategoryId" class="form-label">Parent category</label>
+                <select asp-for="Input.ParentCategoryId" class="form-select">
+                    <option value="">Root category</option>
+                    @foreach (var category in Model.ParentCategories)
+                    {
+                        <option value="@category.CategoryId">@category.CategoryName</option>
+                    }
+                </select>
+            </div>
+            <div class="form-check">
+                <input asp-for="Input.IsActive" class="form-check-input" />
+                <label asp-for="Input.IsActive" class="form-check-label">Active</label>
+            </div>
+            <div class="d-flex gap-3">
+                <a asp-page="/Admin/Categories/Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save category</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,9 +1,11 @@
 using DataAccessObjects.Contexts;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Repositories.Implementations;
 using Repositories.Interfaces;
 using Services.Implementations;
 using Services.Interfaces;
+using NguyenSinhNhatMVC.Hubs;
 using NguyenSinhNhatMVC.Helpers;
 
 namespace NguyenSinhNhatMVC
@@ -13,6 +15,16 @@ namespace NguyenSinhNhatMVC
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Configuration.AddInMemoryCollection(LoadDotEnv(builder.Environment.ContentRootPath));
+            builder.Configuration.AddEnvironmentVariables();
+            builder.Logging.ClearProviders();
+            builder.Logging.AddConsole();
+            builder.Logging.AddDebug();
+
+            builder.Services
+                .AddDataProtection()
+                .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, ".keys")))
+                .SetApplicationName("NguyenSinhNhatMVC");
 
             // Add Swagger
             builder.Services.AddEndpointsApiExplorer();
@@ -20,26 +32,33 @@ namespace NguyenSinhNhatMVC
             builder.Services
                 .AddRazorPages()
                 .AddRazorRuntimeCompilation();
+            builder.Services.AddSignalR();
 
             // Add Authentication (Cookie + Google)
-            builder.Services.AddAuthentication(options =>
+            var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+            var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+            var authenticationBuilder = builder.Services.AddAuthentication(options =>
             {
                 options.DefaultScheme = "Cookies";
-                options.DefaultChallengeScheme = "Google";
+                options.DefaultChallengeScheme = "Cookies";
             })
             .AddCookie("Cookies", options =>
             {
                 options.LoginPath = "/account/login";
                 options.AccessDeniedPath = "/unauthorized";
-            })
-            .AddGoogle("Google", options =>
-            {
-                options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
-                options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
-                // Map the callback path to the route in AccountController
-                options.CallbackPath = "/signin-google";
-                options.SaveTokens = true;
             });
+
+            if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+            {
+                authenticationBuilder.AddGoogle("Google", options =>
+                {
+                    options.ClientId = googleClientId;
+                    options.ClientSecret = googleClientSecret;
+                    options.CallbackPath = "/signin-google";
+                    options.SaveTokens = true;
+                });
+            }
 
             // Add DbContext
             builder.Services.AddDbContext<FUNewsManagementDbContext>(options =>
@@ -78,7 +97,7 @@ namespace NguyenSinhNhatMVC
             // Configure the HTTP request pipeline
             if (!app.Environment.IsDevelopment())
             {
-                app.UseExceptionHandler("/Home/Error");
+                app.UseExceptionHandler("/error");
                 app.UseHsts();
             }
             else
@@ -100,8 +119,41 @@ namespace NguyenSinhNhatMVC
             app.UseAuthorization();
 
             app.MapRazorPages();
+            app.MapHub<EditorialNotificationHub>("/hubs/editorial-notifications");
 
             app.Run();
+        }
+
+        private static IDictionary<string, string?> LoadDotEnv(string contentRootPath)
+        {
+            var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            var envPath = Path.Combine(contentRootPath, ".env");
+
+            if (!File.Exists(envPath))
+            {
+                return values;
+            }
+
+            foreach (var rawLine in File.ReadAllLines(envPath))
+            {
+                var line = rawLine.Trim();
+                if (string.IsNullOrWhiteSpace(line) || line.StartsWith('#'))
+                {
+                    continue;
+                }
+
+                var separatorIndex = line.IndexOf('=');
+                if (separatorIndex <= 0)
+                {
+                    continue;
+                }
+
+                var key = line[..separatorIndex].Trim().Replace("__", ":");
+                var value = line[(separatorIndex + 1)..].Trim();
+                values[key] = value;
+            }
+
+            return values;
         }
     }
 }

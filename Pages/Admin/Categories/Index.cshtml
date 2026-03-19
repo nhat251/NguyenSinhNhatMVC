@@ -1,0 +1,86 @@
+@page "/admin/categories"
+@model NguyenSinhNhatMVC.Pages.Admin.Categories.IndexModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<section class="page-hero mb-4">
+    <div class="section-toolbar">
+        <div>
+            <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Editorial structure</span>
+            <h1 class="page-hero-title">Manage categories.</h1>
+            <p class="page-hero-copy mb-0">Keep taxonomy clean so readers and staff can find the right content quickly.</p>
+        </div>
+        <a asp-page="/Admin/Categories/Create" class="btn btn-primary">Create category</a>
+    </div>
+</section>
+
+<section class="page-surface p-4 p-lg-5">
+    <div class="section-toolbar mb-4">
+        <form method="get" class="search-form">
+            <input name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Search name or description" />
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-page="/Admin/Categories/Index" class="btn btn-secondary">Reset</a>
+        </form>
+        <div class="metric-card">
+            <small class="text-uppercase text-muted fw-semibold">Categories</small>
+            <h3 class="fw-bold mt-2">@Model.Categories.TotalCount</h3>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Parent</th>
+                        <th>Status</th>
+                        <th>Articles</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Categories.Items.Any())
+                {
+                    @foreach (var category in Model.Categories.Items)
+                    {
+                        <tr>
+                            <td>#@category.CategoryId</td>
+                            <td>
+                                <div class="fw-semibold">@category.CategoryName</div>
+                                <small class="text-muted">@category.CategoryDesciption</small>
+                            </td>
+                            <td>@(category.ParentCategory?.CategoryName ?? "Root")</td>
+                            <td>
+                                <span class="badge @(category.IsActive == true ? "bg-success" : "bg-warning")">
+                                    @(category.IsActive == true ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>@(category.NewsArticles?.Count ?? 0)</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-page="/Admin/Categories/Edit" asp-route-id="@category.CategoryId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@category.CategoryId" onsubmit="return confirm('Delete this category?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-folder-open fa-2x mb-3"></i>
+                            <div>No categories found.</div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

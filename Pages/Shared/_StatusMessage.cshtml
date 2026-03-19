@@ -1,0 +1,20 @@
+@{
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success app-alert" role="alert">
+        <i class="fas fa-circle-check"></i>
+        <span>@successMessage</span>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger app-alert" role="alert">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>@errorMessage</span>
+    </div>
+}

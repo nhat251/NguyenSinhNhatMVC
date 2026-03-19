@@ -1,0 +1,100 @@
+@page "/news/manage/edit/{id}"
+@model NguyenSinhNhatMVC.Pages.News.Manage.EditModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "Edit article";
+    var tinyMceApiKey = Configuration["TinyMce:ApiKey"];
+    var tinyMceScriptUrl = string.IsNullOrWhiteSpace(tinyMceApiKey)
+        ? "https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js"
+        : $"https://cdn.tiny.cloud/1/{tinyMceApiKey}/tinymce/6/tinymce.min.js";
+}
+
+<section class="page-hero mb-4">
+    <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Article editor</span>
+    <h1 class="page-hero-title">Edit article details.</h1>
+    <p class="page-hero-copy">Update content, replace media, and keep taxonomy in sync before final approval.</p>
+</section>
+
+<section class="form-card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="d-grid gap-3">
+            <input asp-for="Input.NewsArticleId" type="hidden" />
+            <input asp-for="Input.NewsStatus" type="hidden" />
+            <input asp-for="Input.NewsSource" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
+            <div>
+                <label asp-for="Input.NewsTitle" class="form-label"></label>
+                <input asp-for="Input.NewsTitle" class="form-control" />
+                <span asp-validation-for="Input.NewsTitle" class="text-danger small"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Headline" class="form-label"></label>
+                <input asp-for="Input.Headline" class="form-control" />
+                <span asp-validation-for="Input.Headline" class="text-danger small"></span>
+            </div>
+            <div>
+                <label asp-for="Input.CategoryId" class="form-label">Category</label>
+                <select asp-for="Input.CategoryId" class="form-select">
+                    <option value="0">Select a category</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId">@category.CategoryName</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.CategoryId" class="text-danger small"></span>
+            </div>
+            <div>
+                <label class="form-label">Current image</label>
+                <input value="@Model.Input.NewsSource" class="form-control" disabled />
+            </div>
+            <div>
+                <label asp-for="Input.ImageFile" class="form-label">Replace image</label>
+                <input asp-for="Input.ImageFile" class="form-control" />
+            </div>
+            <div>
+                <label class="form-label">Tags</label>
+                <div class="tag-list">
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <label class="tag-pill">
+                            <input type="checkbox"
+                                   name="Input.SelectedTagIds"
+                                   value="@tag.TagId"
+                                   class="form-check-input me-2"
+                                   @(Model.Input.SelectedTagIds.Contains(tag.TagId) ? "checked" : null) />
+                            @tag.TagName
+                        </label>
+                    }
+                </div>
+            </div>
+            <div>
+                <label asp-for="Input.NewsContent" class="form-label"></label>
+                <textarea asp-for="Input.NewsContent" class="form-control rich-editor" rows="12"></textarea>
+                <span asp-validation-for="Input.NewsContent" class="text-danger small"></span>
+            </div>
+            <div class="d-flex gap-3">
+                <a asp-page="/News/Manage/Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save article</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="@tinyMceScriptUrl" referrerpolicy="origin"></script>
+    <script>
+        tinymce.init({
+            selector: '.rich-editor',
+            height: 420,
+            menubar: false,
+            plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount',
+            toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+            @if (string.IsNullOrWhiteSpace(tinyMceApiKey))
+            {
+                <text>license_key: 'gpl'</text>
+            }
+        });
+    </script>
+}
+

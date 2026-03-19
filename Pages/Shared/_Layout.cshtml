@@ -1,0 +1,150 @@
+@using Microsoft.Extensions.Configuration
+@using NguyenSinhNhatMVC.Helpers
+@inject IConfiguration Configuration
+@{
+    var currentUser = SessionHelper.GetCurrentUser(Context.Session);
+    var adminRole = int.TryParse(Configuration["AdminAccount:Role"], out var parsedRole)
+        ? parsedRole
+        : 3;
+    var isAdmin = SessionHelper.IsAdmin(Context.Session, adminRole);
+    var isStaff = SessionHelper.IsStaff(Context.Session);
+    var isLecturer = SessionHelper.IsLecturer(Context.Session);
+    var canPublish = SessionHelper.CanPublish(Context.Session, adminRole);
+    var avatarText = currentUser?.AccountName?.FirstOrDefault().ToString().ToUpperInvariant() ?? "G";
+    var pageTitle = string.IsNullOrWhiteSpace(ViewData["Title"] as string)
+        ? "FU News Management"
+        : $"{ViewData["Title"]} | FU News Management";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/custom-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="app-shell mesh-bg-animated">
+    <div class="shell-backdrop"></div>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-xl navbar-dark glass-nav floating-nav app-navbar">
+            <div class="container-fluid px-0">
+                <a class="navbar-brand" asp-page="/Index">
+                    <span class="brand-icon"><i class="fas fa-newspaper"></i></span>
+                    <span>
+                        <span class="brand-title">FU News</span>
+                        <span class="brand-subtitle">Razor Pages Edition</span>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNav" aria-controls="appNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="appNav">
+                    <ul class="navbar-nav me-auto mb-3 mb-xl-0 align-items-xl-center">
+                        <li class="nav-item">
+                            <a class="nav-link nav-chip" asp-page="/Index">Home</a>
+                        </li>
+                        @if (isStaff || isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-chip" asp-page="/News/Manage/Index">News</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-chip" asp-page="/Admin/Categories/Index">Categories</a>
+                            </li>
+                        }
+                        @if (isStaff)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-chip" asp-page="/News/My">My News</a>
+                            </li>
+                        }
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-chip" asp-page="/Admin/Accounts/Index">Accounts</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-chip" asp-page="/Admin/Reports/Index">Reports</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <form method="get" asp-page="/Index" class="nav-search input-group me-xl-3 mb-3 mb-xl-0">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input class="form-control" type="search" name="searchTerm" placeholder="Search articles, headlines, categories..." />
+                    </form>
+
+                    <ul class="navbar-nav nav-user">
+                        @if (canPublish)
+                        {
+                            <li class="nav-item dropdown me-2" data-publish-notifications="true" data-hub-url="/hubs/editorial-notifications">
+                                <a class="nav-link notification-toggle position-relative" href="#" id="publishNotificationsToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="notification-bell"><i class="fas fa-bell"></i></span>
+                                    <span id="publishNotificationBadge" class="notification-badge d-none">0</span>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end notification-menu" aria-labelledby="publishNotificationsToggle">
+                                    <div class="notification-menu-header">
+                                        <div class="fw-semibold">Pending review</div>
+                                        <small class="text-muted">Realtime article alerts</small>
+                                    </div>
+                                    <div id="publishNotificationsList" class="notification-list"></div>
+                                    <div id="publishNotificationsEmpty" class="notification-empty">No pending articles yet.</div>
+                                </div>
+                            </li>
+                        }
+
+                        @if (currentUser != null)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar-ring">@avatarText</span>
+                                    <span class="d-flex flex-column text-start">
+                                        <span class="fw-semibold text-white">@currentUser.AccountName</span>
+                                        <small class="text-white-50">@(isAdmin ? "Administrator" : isStaff ? "Staff" : isLecturer ? "Lecturer" : "Member")</small>
+                                    </span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-page="/Account/Profile"><i class="fas fa-user"></i>Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" asp-page="/Account/Logout"><i class="fas fa-right-from-bracket"></i>Logout</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-ghost" asp-page="/Account/Login">Sign in</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-xl app-main">
+        <partial name="_StatusMessage" />
+        @RenderBody()
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (canPublish)
+    {
+        <div id="publishNotificationsToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3 publish-toast-container"></div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js" referrerpolicy="no-referrer"></script>
+        <script src="~/js/publish-notifications.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

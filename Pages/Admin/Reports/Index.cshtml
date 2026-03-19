@@ -1,0 +1,143 @@
+@page "/admin/reports"
+@model NguyenSinhNhatMVC.Pages.Admin.Reports.IndexModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<section class="page-hero mb-4">
+    <span class="badge bg-white text-primary border px-3 py-2 rounded-pill mb-3">Analytics</span>
+    <h1 class="page-hero-title">Generate newsroom reports.</h1>
+    <p class="page-hero-copy">Track article volume, contributor activity, and category performance in a selected time range.</p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="form-card h-100">
+            <div class="card-body">
+                <form method="post" class="d-grid gap-3">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
+                    <div>
+                        <label asp-for="Input.StartDate" class="form-label"></label>
+                        <input asp-for="Input.StartDate" class="form-control" />
+                    </div>
+                    <div>
+                        <label asp-for="Input.EndDate" class="form-label"></label>
+                        <input asp-for="Input.EndDate" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Generate report</button>
+                </form>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-8">
+        <section class="page-surface p-4 p-lg-5">
+            <div class="stat-grid mb-4">
+                <div class="metric-card">
+                    <small class="text-uppercase text-muted fw-semibold">Articles</small>
+                    <h2 class="fw-bold text-primary mt-2">@Model.TotalArticles</h2>
+                </div>
+                <div class="metric-card">
+                    <small class="text-uppercase text-muted fw-semibold">Published</small>
+                    <h2 class="fw-bold text-success mt-2">@Model.ActiveArticles</h2>
+                </div>
+                <div class="metric-card">
+                    <small class="text-uppercase text-muted fw-semibold">Pending</small>
+                    <h2 class="fw-bold text-warning mt-2">@Model.InactiveArticles</h2>
+                </div>
+                <div class="metric-card">
+                    <small class="text-uppercase text-muted fw-semibold">Contributors</small>
+                    <h2 class="fw-bold mt-2">@Model.UniqueAuthors</h2>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="panel-card p-4 h-100">
+                        <h3 class="h5 fw-bold mb-3">Top categories</h3>
+                        @if (Model.CategoryStatistics.Any())
+                        {
+                            @foreach (var item in Model.CategoryStatistics.Take(6))
+                            {
+                                <div class="d-flex justify-content-between border-bottom py-2">
+                                    <span>@item.Key</span>
+                                    <strong>@item.Value</strong>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No category data in this range.</p>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="panel-card p-4 h-100">
+                        <h3 class="h5 fw-bold mb-3">Top contributors</h3>
+                        @if (Model.AuthorStatistics.Any())
+                        {
+                            @foreach (var item in Model.AuthorStatistics.Take(6))
+                            {
+                                <div class="d-flex justify-content-between border-bottom py-2">
+                                    <span>@item.Key</span>
+                                    <strong>@item.Value</strong>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No contributor data in this range.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Author</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @if (Model.Articles.Any())
+                        {
+                            @foreach (var article in Model.Articles)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@article.NewsTitle</td>
+                                    <td>@article.Category?.CategoryName</td>
+                                    <td>@article.CreatedBy?.AccountName</td>
+                                    <td>@article.CreatedDate?.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <span class="badge @(article.NewsStatus == true ? "bg-success" : "bg-warning")">
+                                            @(article.NewsStatus == true ? "Published" : "Pending")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <i class="fas fa-chart-column fa-2x mb-3"></i>
+                                    <div>No articles in the selected range.</div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,41 @@
+@page "/news/{id}"
+@model NguyenSinhNhatMVC.Pages.News.DetailsModel
+@{
+    ViewData["Title"] = Model.Article?.NewsTitle ?? "Article";
+}
+
+@if (Model.Article != null)
+{
+    <section class="page-hero mb-4">
+        <a asp-page="/Index" class="btn btn-secondary mb-4">Back to newsroom</a>
+        <h1 class="page-hero-title">@Model.Article.NewsTitle</h1>
+        <p class="page-hero-copy">@Model.Article.Headline</p>
+        <div class="article-meta mt-4">
+            <span><i class="fas fa-folder"></i>@Model.Article.Category?.CategoryName</span>
+            <span><i class="fas fa-user"></i>@(Model.Article.CreatedBy?.AccountName ?? "Unknown author")</span>
+            <span><i class="fas fa-calendar"></i>@Model.Article.CreatedDate?.ToString("dd MMM yyyy")</span>
+            <span><i class="fas fa-circle"></i>@(Model.Article.NewsStatus == true ? "Published" : "Pending")</span>
+        </div>
+    </section>
+
+    <article class="page-surface p-4 p-lg-5">
+        @if (!string.IsNullOrWhiteSpace(Model.Article.NewsSource))
+        {
+            <img src="@Model.Article.NewsSource" alt="@Model.Article.NewsTitle" class="img-fluid rounded-4 mb-4" />
+        }
+
+        @if (Model.Article.Tags.Any())
+        {
+            <div class="tag-list mb-4">
+                @foreach (var tag in Model.Article.Tags)
+                {
+                    <span class="tag-pill">#@tag.TagName</span>
+                }
+            </div>
+        }
+
+        <div class="news-body">
+            @Html.Raw(Model.Article.NewsContent)
+        </div>
+    </article>
+}

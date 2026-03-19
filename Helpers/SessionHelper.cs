@@ -50,5 +50,10 @@ namespace NguyenSinhNhatMVC.Helpers
             var user = GetCurrentUser(session);
             return user?.AccountRole == 2;
         }
+
+        public static bool CanPublish(ISession session, int adminRole)
+        {
+            return IsAdmin(session, adminRole);
+        }
     }
 }
